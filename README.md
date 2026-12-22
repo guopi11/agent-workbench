@@ -5,6 +5,17 @@
 1. `extracted/`：从原项目原样抽出的代码，只做了复制，原项目没有任何改动，用来对照。**公开仓库不包含这个目录和 `docs/analysis/`**，下文提到它们的地方仅适用于本地完整副本。
 2. `web/`：重构后的新项目，前后端都在里面。大模型换成了本地部署的 Qwen。
 
+## 免登录模式
+
+用 `docker compose` 启动时默认**不需要登录**：打开页面直接进入，顶部是四个页签，对应全部功能页，点击切换。
+
+- 页签：数据分析助手、二创工作台、素材二创、前贴库。每个页签会记住自己最后停留的位置（例如二创工作台里当前打开的项目），切走再切回来不用重新选。
+- 身份：没有登录会话的请求，服务端按默认用户 `admin` 处理（权限 `*`，能看全部数据，10 万积分），所以所有页签都能用。有登录会话的请求仍然以会话为准。
+- 开关：`AUTH_DISABLED`（默认 `true`）和 `AUTH_DEFAULT_USER`（默认 `admin`），写在 `.env` 里。`AUTH_DISABLED=false` 恢复登录页和各角色账号。运行时对应的是 `NUXT_AUTH_DISABLED` 和 `NUXT_AUTH_DEFAULT_USER`。
+- 限流：免登录时所有访客是同一个用户，限流改为按访客 IP 计数。
+- **安全提示**：任何能打开页面的人都拥有该默认用户的全部权限，包括上传文件、消耗积分和占用模型算力。服务暴露到公网时请确认这是你想要的，演示库里不要放真实数据。
+- 本机 `npm run dev` 默认仍要登录（回归脚本里有「未登录应返回 401」的断言）。想在本机也免登录，在 `web/.env` 里加 `AUTH_DISABLED=true`，跑 `npm run smoke` 这类回归脚本之前再改回来。
+
 ## 在 GitHub Codespaces 里运行
 
 仓库页面点 **Code → Codespaces → Create codespace on main**，机器规格选 4 核 16GB 或更高。创建时会自动执行 `.devcontainer/start.sh`：构建镜像，用 `docker-compose.cpu.yml` 启动 PostgreSQL、Redis、Ollama 和 Web，首次约 10 分钟。
@@ -12,7 +23,7 @@
 - Codespaces 没有 GPU，模型默认是 `qwen3.5:4b`，在 CPU 上推理，单轮回答要几十秒到几分钟。登录、画布、轻加工等不依赖模型的功能不受影响。要换模型，先 `export OLLAMA_MODEL=...` 再执行 `bash .devcontainer/start.sh`。
 - 端口 3000 默认只有你自己能访问。要给别人链接，在 Codespaces 的「端口」面板里把 3000 的可见性改成 Public，或者在本机执行 `gh codespace ports visibility 3000:public -c <codespace 名>`。
 - Codespaces 不能长期运行：空闲超时最长 4 小时（`gh codespace create --idle-timeout 240m`），而且单次连续运行最多 12 小时，到点自动停止。外部访问者的请求不算"活动"，只有你在编辑器或终端里操作才会重置空闲计时。需要 24 小时在线请用自己的电脑加隧道，或者租一台云服务器。
-- 停止后链接失效，需要时重新启动，服务会自动拉起，链接保持不变：`gh codespace start -c <codespace 名>`，或者在 github.com/codespaces 里点开它。
+- 停止后链接失效，需要时重新启动，服务会自动拉起，链接保持不变：`gh api -X POST /user/codespaces/<codespace 名>/start`（`gh codespace` 没有 `start` 子命令），或者在 github.com/codespaces 里点开它。
 - 启动脚本会尽量自动把 3000 端口设为 Public。重启后如果别人打不开，到「端口」面板确认 3000 的可见性。
 - 磁盘只有 32GB。首次构建后脚本会清理构建缓存；之后启动不再构建。如果登录返回 500、日志里有 Redis `MISCONF`，说明磁盘满了，运行 `docker builder prune -af && docker image prune -f`。
 - 调试账号见下文「调试数据与接口验证」，密码都是 `Agent@123`，只用于演示，不要在公开环境放真实数据。

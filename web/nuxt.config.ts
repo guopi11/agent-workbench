@@ -31,6 +31,9 @@ export default defineNuxtConfig({
     ollamaThink: process.env.OLLAMA_THINK === 'true',
     ollamaNumCtx: Number(process.env.OLLAMA_NUM_CTX || 16384),
     agentEnabled: process.env.AGENT_ENABLED !== 'false',
+    /** 免登录：没有会话时按 authDefaultUser 的身份处理请求。代码默认关闭；docker-compose 默认打开（NUXT_AUTH_DISABLED） */
+    authDisabled: process.env.AUTH_DISABLED === 'true',
+    authDefaultUser: process.env.AUTH_DEFAULT_USER || 'admin',
     /** 生成服务：mock = 本地占位图/占位视频（无外部依赖） */
     generateProvider: process.env.GENERATE_PROVIDER || 'mock',
     // 媒体与 FFmpeg（server/utils/media.ts、ffmpeg.ts 优先读运行时的 process.env，再回退到这里）

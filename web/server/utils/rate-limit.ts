@@ -6,7 +6,8 @@ import type { H3Event } from 'h3'
  */
 export async function rateLimit(event: H3Event, bucket: string, limit: number, windowSeconds: number) {
   const user = event.context.user
-  const id = user ? `u${user.id}` : getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  // 免登录时所有访客都是同一个默认用户，按用户限流会让大家共用一个限额，所以改按 IP
+  const id = user && !event.context.autoLogin ? `u${user.id}` : getRequestIP(event, { xForwardedFor: true }) || 'unknown'
   const key = rk.rate(bucket, id)
   const redis = useRedis()
   const count = await redis.incr(key)

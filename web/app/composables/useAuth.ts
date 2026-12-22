@@ -8,6 +8,8 @@ export interface CurrentUser {
   groupName?: string | null
   optimizerCode: string | null
   points?: number
+  /** 免登录模式：身份来自服务端的默认用户，没有登录会话 */
+  authDisabled?: boolean
 }
 
 export function useAuth() {

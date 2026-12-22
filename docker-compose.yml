@@ -104,6 +104,10 @@ services:
       NUXT_OLLAMA_THINK: ${OLLAMA_THINK:-false}
       NUXT_OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
       NUXT_GENERATE_PROVIDER: mock
+      # 免登录：没有登录会话的请求按 AUTH_DEFAULT_USER 的身份处理（默认 admin，拥有全部功能）。
+      # 要恢复登录页，设置 AUTH_DISABLED=false。公网部署时请注意：任何访问者都拥有该用户的全部权限。
+      NUXT_AUTH_DISABLED: ${AUTH_DISABLED:-true}
+      NUXT_AUTH_DEFAULT_USER: ${AUTH_DEFAULT_USER:-admin}
       # 媒体存储（命名卷 media）与 FFmpeg（镜像里 apt 安装，在 PATH 上，路径留空即可）
       MEDIA_DIR: /app/.data/media
       NUXT_MEDIA_DIR: /app/.data/media

@@ -47,6 +47,24 @@ export async function destroySession(event: H3Event) {
   deleteCookie(event, COOKIE, { path: '/' })
 }
 
+/** 是否开启免登录（NUXT_AUTH_DISABLED=true）。运行时配置里的值可能是布尔或字符串，统一按字符串比较 */
+export function isAuthDisabled(): boolean {
+  return String(useRuntimeConfig().authDisabled) === 'true'
+}
+
+/** 免登录时使用的默认用户。查库结果缓存 60 秒，避免每个请求都多一次查询 */
+let defaultUserCache: { user: SessionUser | null; at: number } | null = null
+async function getDefaultUser(): Promise<SessionUser | null> {
+  if (defaultUserCache && Date.now() - defaultUserCache.at < 60_000) return defaultUserCache.user
+  const username = String(useRuntimeConfig().authDefaultUser || 'admin')
+  const row = await prisma.user.findUnique({ where: { username } })
+  const user: SessionUser | null = row && row.status === 'active'
+    ? { id: row.id, username: row.username, nickname: row.nickname, role: row.role, permissions: row.permissions, groupId: row.groupId, optimizerCode: row.optimizerCode }
+    : null
+  defaultUserCache = { user, at: Date.now() }
+  return user
+}
+
 export async function getSessionUser(event: H3Event): Promise<SessionUser | null> {
   if (event.context.user !== undefined) return event.context.user
   const token = getCookie(event, COOKIE)
@@ -54,6 +72,11 @@ export async function getSessionUser(event: H3Event): Promise<SessionUser | null
   if (token && /^[a-f0-9]{64}$/.test(token)) {
     const raw = await useRedis().get(rk.session(token))
     user = raw ? (JSON.parse(raw) as SessionUser) : null
+  }
+  // 免登录：有有效会话时仍以会话为准（脚本和测试可以用登录接口换身份），没有会话才回落到默认用户
+  if (!user && isAuthDisabled()) {
+    user = await getDefaultUser()
+    if (user) event.context.autoLogin = true
   }
   event.context.user = user
   return user
@@ -76,5 +99,7 @@ export function hasPermission(user: SessionUser, permission: string) {
 declare module 'h3' {
   interface H3EventContext {
     user?: SessionUser | null
+    /** 本次请求的身份来自免登录的默认用户，不是真正的登录会话 */
+    autoLogin?: boolean
   }
 }
