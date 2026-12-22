@@ -8,7 +8,12 @@ cd "$(dirname "$0")/.."
 # NUXT_OLLAMA_MODEL，不导出的话 web 会去找 qwen3.5:9b，而拉取的是 4b。
 export OLLAMA_MODEL="${OLLAMA_MODEL:-qwen3.5:4b}"
 
-docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d --build
+# 只有首次创建（传入 --build）时才构建镜像。每次启动都重新构建既慢，又会占用几 GB 磁盘：
+# Codespace 只有 32GB，构建缓存被清理后重建很容易把磁盘写满。
+BUILD_FLAG=""
+if [ "${1:-}" = "--build" ]; then BUILD_FLAG="--build"; fi
+
+docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d $BUILD_FLAG
 
 echo "等待 web 服务启动…"
 for i in $(seq 1 60); do
