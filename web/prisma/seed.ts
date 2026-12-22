@@ -9,6 +9,7 @@ import { PrismaClient } from '../server/generated/prisma/client'
 import { PRODUCT_LINES } from '../shared/lightedit'
 import type { SeedContext, SeedUser } from './seed-context'
 import { seedAivideo } from './seed-aivideo'
+import { seedDemo } from './seed-demo'
 import { CHANNELS, COUNTRIES, DRAMAS, GENERATE_MODELS, GROUPS, KNOWLEDGE, LANGUAGES, PERSONAL_FONT_TEMPLATES, SEED_PASSWORD, SKILLS, SYSTEM_FONT_TEMPLATES, USERS } from './seed-data'
 import { seedLightedit } from './seed-lightedit'
 import { cleanSeedCacheTemp, createSeedMedia, seedMedia } from './seed-media'
@@ -270,6 +271,13 @@ async function main() {
   await seedMedia(prisma, ctx)
   await seedLightedit(prisma, ctx)
   await seedAivideo(prisma, ctx)
+  console.log('生成演示项目（真实视频片段、图文视频流程）…')
+  try {
+    await seedDemo(prisma, ctx)
+  } catch (e) {
+    // 演示项目是附加数据：失败只打印，不让整个 seed 失败（容器入口是 set -e，seed 失败会让 web 反复重启）
+    console.error('  [seed-demo] 演示项目生成失败，已跳过，其余数据不受影响：', e)
+  }
 
   // ---------------------------------------------------------------- 数据分析助手：一段示例会话
   const zzj = users.get('zzj')!.id
