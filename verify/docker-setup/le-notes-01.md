@@ -1,0 +1,24 @@
+# index.vue 1-2290（le-notes.md 末尾被 PowerShell 写坏的部分忽略）
+- props 155-186: active, segments(any[] 候选), shortPlayName, shortPlayCode, highlightTaskId, returnedTaskData(HighlightExportSubmitReq), scene 'highlight'|'recreate', recreateProjectId, projectVideos, dramaMaterials, dramaMaterialsLoading, dramaTaskId, importVideos{seq,videos}; emits back, submit (188-191)
+- effectiveHighlightTaskId 218-225: props.highlightTaskId || restored(草稿) || returnedTaskData.highlightTaskId || dramaTaskId
+- currentUserId 234 字符串 IdType（BGM 默认只看我上传）
+- 导出分辨率 238-263: 1080(1080x1920 默认)/720(720x1280)；两档都显式传（火山兜底 720）
+- VideoSegment 266-300（字段全）；getSegmentPreviewUrl 303 previewUrl||videoUrl
+- getVideoDuration 308 (<video> metadata 5s 超时)；batchGetVideoDurations 缓存 probedVideoDurations
+- 分辨率：getVideoResolution 396；FALLBACK 1080x1920；warmupSourceVideoResolution 451 (30s 两次)；resolveBakeResolution 481 (烘焙 12s / 否则 5s, 失败提示)
+- buildVideoSegments 507-682: 候选 _adjustedStartTime/_adjustedEndTime/_episodes[{episodeNum,videoUrl,mp4Url,videoDuration}]/_startEpisodeNum/_endEpisodeNum/_jointOutTime/_jointInTime/_endingTransitionMap/_removeEndingTransition/_appendEnabled/_appendStartEpisode/_appendStartTime/_appendEndEpisode/_appendEndTime；跨集拆2段 id=c.id / c.id*1000+ep；追加正片与高光连续(<0.1s)则合并 label "(含正片)"；label EPxx / "EPxx 正片" / "EPxx 跨集"; maxDur = videoDuration || max(end*2,300)
+- MaterialItem 712-743；buildMaterialItems 759 kind=combo(_appendEnabled) / solo；coverTime=max(.1,start+.2)
+- withUniqueSegmentIds 806
+- applyMaterialToTimeline 837: resetEditorState, clearDraft, refine 时长, 不再自动识别字幕(注释 857-858)
+- 素材预览浮层 864-1057: 独立 <video> 覆盖播放器；ExternalPreview{key,urls,index,start,end}；正片按集连播；rAF 进度；再点同卡收起
+- insertSoloMaterialAt 1059；handleInsertSoloMaterial 1085（播放头前半段插前）
+- 拖拽接缝 1101-1274: HEAD_DROP_ZONE_PX 16；整个时间线区域可 drop；组合 drop -> dialog「换成该组合素材」文案 1260 -> switchComboKeepingEdits；solo/external 插接缝
+- refineSegmentDurations 1276-1347: 探测真实时长，maxDuration 差>0.5 更新；endTime 在 ±0.5 内替换为精确值(2位小数)；_removeEndingTransition 时跳过
+- 播放器 1353-: showSafetyLine 默认 true(四周10%)；previewVolume 0-100 & previewMuted 只影响预览；toPreviewVolume 1381
+- switchToSegment 1456：单 <video> 换 src+load，代次号防竞态；mp4Url 失败回退 videoUrl (handlePreviewVideoError 1567)
+- detectVideoFps 1598 requestVideoFrameCallback 采样6帧，默认24
+- 预览放大 1668-1809: 片段 volume>100 时探测 CORS(probeCorsReadable)/代理(getVideoProxyUrl)，全部可读才 crossOrigin=anonymous 重新加载并接 WebAudio
+- 段末等待 1819-1888: SEGMENT_END_HOLD_MAX 15s，停在最后一帧等 to 层预加载再交接
+- startRaf 1890: 每帧 globalTime、syncBgmAudio、applyVideoFadeVolume、updateInlineTransition、段末切换
+- 播放器控件 1990-2045: 进度条 seek、音量滑杆(0=静音)、静音切换、全屏(previewBodyRef requestFullscreen)
+- BGM 播放 2078-2222: 每 clip 一个 HTMLAudioElement；按 percent 计算；偏差>0.3s seek；sourceOffset；fade gain；volume>100 时 boosted Audio

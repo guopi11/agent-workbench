@@ -1,0 +1,8 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+.env.s[0-9]
+server/generated
+*.log

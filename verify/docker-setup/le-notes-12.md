@@ -1,0 +1,14 @@
+# index.vue 11403-11923 导出构造（核心）
+- uploadBlobToOss 11409: POST {baseURL}/resource/oss/upload FormData file, Authorization Bearer, clientid
+- resolveClipToStyle 11432: scale = videoH/480；fontSize/letterSpacing/stroke.width/shadow.distance/blur/bg.radius/heightPx/lineSpacing 都 ×scale；boxWidth = videoW*region.w%, boxHeight = videoH*region.h%；fontWeight bold?700:500；fps 24
+- buildStyleMetadataObject 11531 → fontStyleJson: {version:1, generatedAt, candidateId, highlightTaskId, shortPlayCode, shortPlayName, videoResolution{w,h}?, textClips[...c, apngUrl: textPictures[i]?.url] (内容非空), textStyleMode, imageClips, bgmClips, mosaicClips, transitionClips(仅留档)}
+  - ⚠ textClips 与 textPictures 下标对齐的注释，但 textPictures 只含烘焙的那部分 → 对齐关系 未确认（11549-11555）
+- VOLC_NATIVE_FONTS 11610: 9 款火山字体
+- needsBakedPicture 11629: flowerText(开关开) → false；字体不在白名单 → true；shadow/stroke/background enabled、letterSpacing≠0、lineSpacing≠0、align≠Left、bold/italic/underline、opacity<100 → true；否则 false
+- processTextClipsForSubmit 11656: 按 row 排序、过滤空内容；分 bake/titles；resolveBakeResolution
+- buildAnimFields 11701: 开关关 → {}；clampTextAnimation(clipDur)；animIn/animInDuration、animOut/animOutDuration（时长>0 才发）；animLoop 预留未发
+- bakeShadowedClipsToPngPictures 11722: 逐条 loadRemoteFont → encodeTextClipToStaticPng → 上传 → pictures 项 {url, xPos `${中心X}%`, yPos `${中心Y}%`, width `${pngW/videoW*100}%`, startTime(2位), endTime, ...anim}；中心 = region 左上 - 留白偏移 + PNG 尺寸/2
+- getTitleBlockHeightPct 11816: 行数×(size+lineSpacing)/480×100
+- buildTitlesFromClips 11822: titles 项: text(折行) fontFile(SimHei 时 undefined) fontSize `${size/480*100}%` fontColor borderWidth `%`/borderColor(描边时) fontAlign Left/Center/Right fontAlignMargin(Right: 100-x-w, 否则 x) marginBottom 100-y-文字块高 startTime endTime + 扩展(letterSpacing,lineHeight,textAlign,fontBold,fontUnderline,fontItalic,opacity,borderEnabled,borderOpacity,shadow*,background*) + anim + flowerText
+- getCurrentCandidateId 11901: activeMaterialCandidate.id || returnedTaskData.candidateId
+- 草稿 key 11905-11921: 高光 'highlight-light-edit-draft-volcengine-' + cand-{id} | task-{id} | default；二创 getRecreateDraftKey(projectId)

@@ -1,0 +1,18 @@
+# index.vue 3780-4430
+- TextStrokeStyle 3763 {enabled,color,opacity0-100,width px}; TextShadowStyle 3773 {enabled,color,opacity,distance px,angle 0-360(0右90下),blur px}; TextBackgroundStyle 3787 {enabled,color,opacity,radius px,widthPercent 0-100(相对region.w),heightPx}
+- TextAnimationPreset 3801-3843 全集（含 gradualIn/gradualOut/popOut(保留不展示)/popIn）
+- TextAnimation 3845 {in,inDuration,out,outDuration}
+- TextClip 3854-3909 全字段（id,content,startPercent,widthPercent,font,fontSize,fontColor,fontOpacity,letterSpacing,lineSpacing,align,bold,underline,italic,stroke,shadow,background,animation,flowerText?,templateId?,region{x,y,w,h},row?,subtitle?{text},borderEnabled/Width/Color deprecated）
+- createDefaultTextStyle 3911: opacity100, spacing0, align Left, stroke{false,#000,100,0.8}, shadow{false,#000,70,4,90,8}, bg{false,#000,40,0,100,60}, animation{none,1.0,none,1.0}
+- TextStyleMode normal|flower；当前恒 'flower'（切换已下线）3948；textClipsByMode 分组，导出只取当前模式组
+- 表单默认 3963-4009: titleContent=shortPlayName, font SimHei, size 20, color #FFFFFF, opacity 100, align Left, titleAnimation {none,0.5,none,0.5}
+- ENABLE_VOLC_NATIVE_TEXT_EFFECTS = true 4029（动画/花字开关）
+- flowerTextOptions 4034-4062: 不使用 + 26 款（value/label 见源码）
+- BASE_FONT_OPTIONS 4102-4195 业务字体约 85 款（中文/阿拉伯/泰/日/韩/西文）
+- 字体收藏 4197-4390: localStorage 'highlight-light-edit-favorite-fonts' 缓存 + 服务端为准；一次性迁移 key '...-migrated'；fetchFontFavoriteList/fetchFavoriteFont/fetchUnfavoriteFont；乐观更新失败回滚；收藏置顶；下拉项右侧星标
+- volcFontOptions 4272-4283: 9 款火山内置 SY_Black,ALi_PuHui,PM_ZhengDao,zcoolKuaiLe,zcoolWenYi,zcoolGaoDuanHei,zcoolKuHei,zcoolCangErYuYang,zcoolXiaoWeiLogo; VOLC_DEFAULT_FONT SY_Black; NORMAL_DEFAULT_FONT SimHei
+- activeFontOptions 4311: flower 模式：未套系统花字 → 火山字体+全部业务字体；套了花字 → 火山字体 + Arial-Bold(字幕)
+- normalizeTitleFontForMode 4323
+- alignOptions 居中/居左/居右；OVERLAY_DEFAULT_DURATION 3s；snapEnabled 默认 true
+- normalizeTrack 4404: 按起点排序首尾相接，最小宽 2%，文字 row 归 0
+- AUDIO_MIN_WIDTH 2(%)；AUDIO_EPS .001；音频同轨不重叠、不自动改时长

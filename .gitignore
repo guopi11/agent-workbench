@@ -1,0 +1,28 @@
+.runtime/
+verify/node_modules/
+verify/*.log
+verify/*.out
+.env
+.env.windows-gpu
+verify/docker-setup/*.log
+verify/docker-setup/*.digest.txt
+verify/docker-setup/*.tar.gz
+verify/docker-setup/*.msi
+
+# 公开仓库不包含：原业务项目抽离出的代码和原版分析文档
+extracted/
+docs/analysis/
+
+# 误留的命令输出
+rc2.txt
+web/ev-dir.txt
+
+# verify/ 里只保留脚本、文档和测试样本；以下是调试产物，其中有数据库备份和环境快照，不能公开
+verify/backup/
+verify/jobs/
+verify/screens*/
+verify/**/*.txt
+verify/**/*.out
+verify/**/*.err
+verify/**/*.done
+verify/*.orig.vue

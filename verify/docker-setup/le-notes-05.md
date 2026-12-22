@@ -1,0 +1,16 @@
+# index.vue 5700-6880
+- VEV 精确预览弹窗 5706-5976: 打开时暂停时间线；buildVevPreviewProject 5756：画布=导出分辨率；视频 CORS 不可读时用同源代理(resolveTransitionSource)；只放「走火山原生 text」的文字(!needsBakedPicture)，需烘焙的计数提示；缺字体提示；特效铺满整条；SDK 内置控制栏；切特效 setTrack 串行
+  - 入口：花字「精确预览」(需选中带花字且有文字的片段, 原因文案 5732) ；特效面板卡片 handleEffectPreview(从播放头)
+- getTextBaseStyle 5978: 预览 CSS，lineHeight=1+lineSpacing/size；letterSpacing/strokeWidth 按 容器高/480 缩放；fontWeight bold?700:500；斜体右对齐 padding .15em
+- getTextContentStyle 6023: 花字有 word-art 配置→ getWordArtFillStyle；否则 getFlowerPreviewStyle
+- getWordArtLayers 6043: CSS 叠层（SDK 贴图存在时不叠）
+- SDK 花字贴图 6066-6203: 画布长边 1280；签名变化 300ms 防抖重渲；可见优先 priority 0；贴图按 容器高/画布高 缩放，按对齐锚定；内容层 visibility hidden
+- getTextBgStyle 6205: 背景宽 widthPercent%，高 heightPx*容器高/480，按 align 定位，垂直居中
+- 文字动画预览 6236-6363: CSS keyframes，class text-anim-{in|out} text-anim-{preset}；paused + 负 animation-delay 跟播放头；重放（选中/换动画）时按真实时间播；getTextClipAnimPhase 入场优先
+- 文字框拖动 6400（选中、居中吸附、夹在画面内）；4 角缩放 6440（只改框不改字号，最小宽 10%，最小高 = 内容高+2%，≥5%）；trackTextBoxMouseDrag 兜 mouseup 丢失
+- 图片覆盖层：中心定位 xPos/yPos；拖动居中吸附；缩放 sizePercent 5-100，按位移×2 (6543-6609)
+- 右键菜单 6611-6660: ContextMenuState{visible,x,y,trackType,clipId,clipIndex}
+- clipboardData{type 'video'|'videos'|'bgm'|'text'|'image'|'mosaic'|'vocals', data, mode?}
+- 复制(右键)=立即生成副本：视频插到播放头所在片段后/多选整批插到最后选中后；BGM/人声 就近空位(满则提示)；文字/图片/打码放播放头
+- Ctrl+C=复制到剪贴板；粘贴到播放头；文字不能跨模式粘贴；文字粘贴重新找行、深拷贝
+- insertVideoSegmentsAfterSelection 6854; createVideoSegmentIds

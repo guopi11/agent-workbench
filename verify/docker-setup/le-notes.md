@@ -1,0 +1,52 @@
+# 临时笔记（helpers）
+P = extracted/lightedit/frontend/views/tool/highlight/light-edit-volc/
+- index.vue: script 1-15251, template 15253-17836, style 17838-21595
+- volc-transitions.ts:20-31 类型 11 项；52-64 列表(type,label,thumb)；76-78 isVolcTransitionType
+- volc-transition-renderer.ts: 44-55 MIN0.2 MAX3 DEFAULT0.5 PREVIEW_PADDING1, clamp 1位小数; GLSL 映射 436-448；MAX_RENDER_SIZE 454-466；WebGL1 class 581-765；缩略图 THUMB_FRAMES=13 STILL=6 (805-807), renderVolcTransitionThumbnails 830；CORS 污染 -> failed (727-731)
+  映射: alternateExit=swap, rotateZoom=rotate_scale_fade(scale 2), spreadOpen=Radial, hexagon=hexagonalize, glitch=GlitchMemories, flyingEye=flyeye, dreamZoom=DreamyZoom, cube=cube, lens=CrossZoom, sunset=undulatingBurnOut(暖橙), circleAlternate=circleopen
+- combo-switch.ts: COMBO_END_EPS 0.05; fitSpanToNewDuration 规则 L26-41
+- segment-anchor.ts: ANCHOR_EPS .001 REACH_END .05 MIN_SPAN .1; remapSpanBySegments(dropIfLost, extendToEnd) 99-145; remapAudioSpanByDuration 151-159
+- volume-db.ts: MIN -60 MAX +20 STEP .1 SNAP .5; percent 内部(100=原), +20dB=1000%; parseDbInput 支持 -∞/-inf
+- recreate-draft.ts: PREFIX 'recreate-light-edit-draft-volcengine-', key `${prefix}project-${id}`, EXPIRE 24h; hasRecreateLightEditDraft(videoSegments非空+savedAt未过期)
+- text-animation.ts: DEFAULT .5 MIN .1 STEP .1, 十分之一秒整数；clamp 先压出场再压入场；split 左保留入场右保留出场
+- amk-task.ts: amkRequestJson(@/service/api/tool/amk-editor 未提供)；POST /api/v1/tools/{tool} -> task_id; GET /api/v1/tasks/{id} 每3s 5min 超时
+- amk-audio-fade.ts: clampFade 3位小数；buildFadedBgmUrl: fade=0直接原url; 需要截取(offset>0.05 或 (需截短&&fadeOut>0)) -> fetch+decodeAudioData+WAV16bit 上传OSS; runAmkTool('fade-audio',{audio_url,fade_in_duration,fade_out_duration,format:'mp3'}); 产物24h临时 -> 下载转存OSS失败用临时; 缓存 key url|offset|dur|in|out
+- preview-audio-boost.ts: MAX 10; WebAudio createMediaElementSource->Gain; 需 CORS
+- subtitle-recognition.ts: SUBTITLE_STYLE font ARIALBD 15 bold white stroke #000 1 Center (27-41); REGION x10 y70 w80 (47); 批: 最多20项 + 总时长<=5min（常量在 highlight.ts）；单片>5min 切片 key~i；submit POST /putin/subtitle/task/submit; get /putin/subtitle/task/get 2s 轮询 3min 超时 3次错误放弃; filterCuesByDominantScript latin>=cjk*3; resolveCueOverlaps MIN .2s; splitCueByLines maxLines2 按字数分时间; cutCuesForRange >一半保留
+- word-art.ts: word-arts/*.json(火山 content.json) + maps/*.png；解析 fUniforms/fDefine；层 投影3→1、描边3→1、填充；CSS 叠层 em; basicWord 用文字颜色
+- vev-word-art-renderer.ts: 离屏 VEVEditor 实例(-20000px, 360x640, 透明底) 每条花字 setTrack->whenEditingSettled->getFrame(0.5)->按 alpha 裁剪->dataURL; 队列串行 priority；缓存200；超时15s；init 失败冷却30s
+- veveditor-preview.ts: SDK 3.0.1-rc.4 CDN lf-unpkg.volccdn.com/obj/vcloudfe/sdk/@byted/veveditor/<ver>/veveditor.umd.js|css (~18MB)；FONT_SIZE_BASE 480；WORD_ART_IDS 26 款 (L104-131)；FONT_IDS 8 (L144-153)；FALLBACK_FONT；EFFECT 6 款 splitTwo/Three/Four/Six/Nine/mirror (L163-175)；buildVevEditParam 视频轨→特效→文字按行；VevPreviewText 类型 L373-394
+- apng-encoder.ts: 实为静态 PNG，Canvas2D 逐字符；TextAnimPreset 全集 L21-37；ResolvedTextStyle L52-77；EncodedPng offsetX/Y
+- recreate-materials.ts: ENABLE_RECREATE_MATERIAL_CATEGORIES=true; PLACED_KEEP_SEC 60; LIMIT 20; RECENT_DAYS 7; FETCH 50; buildPlacedQueryParams(L64-82); buildPlacedItems 过滤汇总/图片(materialType=20或名含_tp)/无ID，按spend降序; ProjectVideoItem L116-129; EpisodeSourceItem L103-108
+- modules/material-panel.vue: 高光素材卡 combo/solo；点击=预览，拖拽=组合替换视频轨/仅高光插接缝; 封面用 <video> seek 到 coverTime
+- project-video-panel.vue: 「AI制作素材」，img cover 或 video#t=0.2
+- recreate-material-panel.vue: 子页签 二创素材(ec)/已投放素材(placed)/正片(episode)；正片集数下拉 卡点集橙色“（卡点）”；起止倒置自动跟随
+- use-cover-aspect.ts: 默认9/16，夹 [1/2,16/9]
+- param-volume-row.vue: dB 滑杆+输入+上下箭头；mixed 相对调整 set/adjust/adjustEnd
+- param-number-row.vue: 解析带单位输入；stepArrows
+- param-anim-duration-row.vue: 一条双滑块，入场从左、出场从右，键盘 Arrow/Home/End
+
+# index.vue 1-2290
+- props 155-186: active, segments(any[] 候选), shortPlayName, shortPlayCode, highlightTaskId, returnedTaskData(HighlightExportSubmitReq), scene 'highlight'|'recreate', recreateProjectId, projectVideos, dramaMaterials, dramaMaterialsLoading, dramaTaskId, importVideos{seq,videos}; emits back, submit (188-191)
+- effectiveHighlightTaskId 218-225: props.highlightTaskId || restored(草稿) || returnedTaskData.highlightTaskId || dramaTaskId
+- currentUserId 234 字符串 IdType（BGM 默认只看我上传）
+- 导出分辨率 238-263: 1080(1080x1920 默认)/720(720x1280)；两档都显式传（火山兜底 720）
+- VideoSegment 266-300（字段全）；getSegmentPreviewUrl 303 previewUrl||videoUrl
+- getVideoDuration 308 (<video> metadata 5s 超时)；batchGetVideoDurations 缓存 probedVideoDurations
+- 分辨率：getVideoResolution 396；FALLBACK 1080x1920；warmupSourceVideoResolution 451 (30s 两次)；resolveBakeResolution 481 (烘焙 12s / 否则 5s, 失败提示)
+- buildVideoSegments 507-682: 候选 _adjustedStartTime/_adjustedEndTime/_episodes[{episodeNum,videoUrl,mp4Url,videoDuration}]/_startEpisodeNum/_endEpisodeNum/_jointOutTime/_jointInTime/_endingTransitionMap/_removeEndingTransition/_appendEnabled/_appendStartEpisode/_appendStartTime/_appendEndEpisode/_appendEndTime；跨集拆2段 id=c.id / c.id*1000+ep；追加正片与高光连续(<0.1s)则合并 label "(含正片)"；label EPxx / "EPxx 正片" / "EPxx 跨集"
+- MaterialItem 712-743；buildMaterialItems 759 kind=combo(_appendEnabled) / solo；coverTime=max(.1,start+.2)
+- withUniqueSegmentIds 806
+- applyMaterialToTimeline 837: resetEditorState, clearDraft, refine 时长, 不再自动识别字幕
+- 素材预览浮层 864-1057: 独立 <video> 覆盖播放器；ExternalPreview{key,urls,index,start,end}；正片按集连播；rAF 进度
+- insertSoloMaterialAt 1059；handleInsertSoloMaterial 1085（播放头前半段插前）
+- 拖拽接缝 1101-1274: HEAD_DROP_ZONE_PX 16；整个时间线区域可 drop；组合 drop -> dialog「换成该组合素材」-> switchComboKeepingEdits；solo/external 插接缝
+- refineSegmentDurations 1276-1347: 探测真实时长，maxDuration 差>0.5 更新；endTime 在 ±0.5 内替换为精确值；_removeEndingTransition 时跳过
+- 播放器 1353-: showSafetyLine 默认 true(四周10%)；previewVolume 0-100 & previewMuted 只影响预览；toPreviewVolume
+- switchToSegment 1456：单 <video> 换 src+load，代次号防竞态；mp4Url 失败回退 videoUrl (handlePreviewVideoError 1567)
+- detectVideoFps 1598 requestVideoFrameCallback 采样6帧，默认24
+- 预览放大 1668-1809: 片段 volume>100 时探测 CORS(probeCorsReadable)/代理(getVideoProxyUrl)，全部可读才 crossOrigin=anonymous 重新加载并接 WebAudio
+- 段末等待 1819-1888: SEGMENT_END_HOLD_MAX 15s，停在最后一帧等 to 层预加载再交接
+- startRaf 1890: 每帧 globalTime、syncBgmAudio、applyVideoFadeVolume、updateInlineTransition、段末切换
+- 播放器控件: 进度条 seek、音量滑杆(0=静音)、静音切换、全屏(previewBodyRef requestFullscreen)
+- BGM 播放 2078-2222: 每 clip 一个 HTMLAudioElement；按 percent 计算；偏差>0.3s seek；sourceOffset；fade gain；volume>100 时 boosted Audio

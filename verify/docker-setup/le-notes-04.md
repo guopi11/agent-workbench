@@ -1,0 +1,14 @@
+# index.vue 4430-5610
+- 音频排布 4425-4646: 可见宽 = min(width, 100-start)；超出时间线末尾部分不导出；ripple 删除后右侧补位(仅BGM，人声不走) 4452；findFreeAudioStart 候选(期望/0/各片段前后)；settleAudioClipStart 4540: 拖动落点与单个片段重叠则「交换」(保留共同区间和间隙)，压多个则退回+提示「该位置放不下，已退回原处」；粘贴落点优先播放头 getAudioPasteStart；clip 渲染最小 20px
+- getDefaultOverlayRange 4649: 空轨铺满；否则追加 3s
+- handleAddText 4661: content=titleContent.trim()||shortPlayName||'标题文字'; 铺满 0-100%; region {x5,y12,w90,h=clamp(5,20,size/480*100)}; row=findFreeTextRow; 自动选中; 提示「文字已添加到时间线」
+- 多行文字轨 4716-4840: TEXT_ROW_HEIGHT 32; padding 8; findFreeSubtitleRow 字幕不与手动文字同行; findNearestFreeTextRow 拖动阶梯; normalizeTextRows 补 row; compactTextRows
+- 旧数据迁移 4841-4924: isLegacyFlowerClip, splitLegacyTextClips, moveStrayFlowerClips, resolveSingleListTextGroups, resolveDraftTextGroups
+- handleClipResize 4926-5091: 文字/BGM/图片/打码/人声 左右拉伸+整体拖动；minWidth 2%；阈值 4px；文字上下拖换行；音频最大宽 = (maxDuration - sourceOffset)/总时长；拉伸不超过相邻；整体拖动不改时长、末尾不超 100%；松手：音频 settle，文字 clamp 动画+compact 行，图片 normalizeTrack(吸附)，打码不吸附
+- handleVideoClipResize 5093-5158: 左拉改 startTime(>=0)，右拉改 endTime(<=maxDuration)，最短 0.5s；label 规则
+- 视频拖动排序 5205-5286（阈值5px，按片段中点定位）；多选整批拖动 5288-5362（块吸附到未选片段缝隙）；resyncPlayerAfterReorder 保持播放位置
+- getVisibleOverlayClips 5367: 左闭右开 [start,end)，铺到结尾的末帧显示；转场 blend 时左右两个时间都算
+- videoClientToPercent / getTextBoxDisplayStyle 5399-5456: object-fit contain 黑边换算
+- 画面居中吸附 5458-5512: 中心离中线 6px 吸到 50% 并显示参考线（文字/图片/模糊）
+- 文字框高度自动贴合 5514-5599: ResizeObserver 观察 .text-title-content，region.h = 实高/画面高*100 + 2%，0.5% 阈值；提交前 syncAllTextBoxHeightsForSubmit
+- getFlowerPreviewStyle 5601: 手写 CSS 近似，仅兜底（26 款已有 word-arts 配置）

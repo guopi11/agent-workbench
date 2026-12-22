@@ -1,0 +1,15 @@
+# index.vue 7580-8360
+- applyTextClipGroups 7640: 开关开启时普通组并入花字组，mode=flower
+- ANIMATION_IN_PRESETS 7673-7695 (19 项含无)；ANIMATION_OUT_PRESETS 7697-7724 (18 项含无，popOut 注释掉)
+- TEXT_ANIM_IN_CARDS 7731: 无/渐显(gradualIn)/弹入(popIn)；TEXT_ANIM_OUT_CARDS 7737: 无/渐隐(gradualOut)  —— 实际 UI 只展示卡片；旧草稿的其他动画显示 legacy 标签 getLegacyTextAnimLabel 7757
+- commitTextAnimation 7775（撤销，mergeKey）；handleAnimPresetClick 7817（未选中提示「请先在时间线上选中一个文字片段」，套用后重放）；handleAnimDurationChange 7830
+- 个人模板 7900-8300: 接口 POST /putin/highlight/fontTemplate/page, GET /{id}, POST /save, DELETE /{id}
+  - PersonalTemplateStyle 7913 {content,font,fontSize,fontColor,fontOpacity,letterSpacing,lineSpacing,align,bold,underline,italic,stroke,shadow,background,animation,flowerText}
+  - PersonalTemplate 7938 {id,name,createTime?,style,raw?}
+  - pageSize 10；保存需名称（「请输入模板名称」），fontStyleJson=JSON.stringify(style)；保存后回第一页
+  - collectCurrentStyleForTemplate: 选中片段优先，否则表单
+  - applyTemplate(tpl, scope 'template-tab'|'flower') 8207: 先拉详情；目标=选中片段||第一条||新建；可撤销；content 不覆盖
+  - applyTemplateStyleToForm 8149: template-tab 整套(含字号/对齐/下划线, 花字类型)；flower 入口 + flower 模式只写字体/B/I/templateId；都不写动画
+  - deleteTemplate 8265: 删除后不改当前文字样式；当前页删空回退一页
+- buildTextShadowCss 8336: 阴影 dx=cos(angle)*distance, dy=sin(angle)*distance, blur
+- resetEditorState 8352

@@ -1,0 +1,15 @@
+# index.vue 8360-9120
+- handleBgmClipSelect 8394: Ctrl/⌘ 交给多选；选中填表单
+- handleSaveBgmClip 8431: 宽度上限 (maxDuration - sourceOffset)/总时长
+- ImageClip 8457-8475 {id,imageUrl,name,startPercent,widthPercent,sizePercent,xPos,yPos(中心),opacity?}；IMAGE_OPACITY_DEFAULT 100；新图默认 size 30 x50 y50
+- 图片上传 handleUploadImage 8512: accept .png,.jpg,.jpeg,.gif,.webp,.svg；≤5MB；POST `${baseURL}/resource/oss/upload` FormData file，headers Authorization Bearer token + clientid；返回 json.code==200 && data.url
+- handleAddImage 8564: getDefaultOverlayRange（空轨铺满，否则追加 3s）+ normalizeTrack('image')
+- 自动保存 watch 8631: title* 变化 → handleAutoSaveTextClip；editBgmVolume/Duration；editImageUrl/Size
+- MosaicClip 8676-8692 {id,startPercent,widthPercent,x,y,width,height(均%),blurStrength? 0-20}；MAX 20 DEFAULT 5；预览 backdrop-filter blur(strength*0.4px)
+- handleAddMosaic 8715: 20%×20% 居中；从播放头起 2s（不足用剩余）；提示「模糊区域已添加，可在预览中拖拽调整」
+- 覆盖层重定位 8776-8852: watch segmentLayoutSignature flush sync；字幕 dropIfLost=true extendToEnd=false；手动文字/图片/模糊 dropIfLost=false extendToEnd=true；人声 false/false；BGM 按绝对时间 remapAudioSpanByDuration（maxEnd=getAudioClipMaxEnd）
+- 分割常量 8854-8858: SPLIT_EDGE_MIN_SEC 0.1, UNDO_LIMIT 50
+- SplitTrack 'video'|'bgm'|'vocals'|'text'|'image'|'mosaic'
+- 撤销栈 splitUndoStack(shallowReactive) 类型：SplitUndoEntry{track,original,leftId,rightId,spanKey} / TextAnimUndoEntry{track:'textAnim',clipId,before,mergeKey?,updatedAt} / SubtitleUndoEntry{track:'subtitle',before:TextClip[]} / ComboUndoEntry{track:'combo',snapshot{videoSegments,textClipsByMode,imageClips,bgmClips,vocalsClips,mosaicClips,transitionClips,activeMaterialKey,insertedSoloKeys}} / ParamUndoEntry{track:'param',label,mergeKey?,updatedAt,restore()}
+- 合并窗口 TEXT_ANIM_UNDO_MERGE_MS 1000；上限 50；**无重做（redo）**
+- pushTextParamUndo 8990：还原内容/样式/花字，不动位置/行/region/动画

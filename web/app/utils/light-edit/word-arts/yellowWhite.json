@@ -1,0 +1,123 @@
+{
+  "name": "whitePop",
+  "vertexShader": "shader/wordart.vert",
+  "fragmentShader": "shader/wordart.frag",
+  "fMetaData": {
+    "text": "花字",
+    "typesetting": 0,
+    "alignType": 0,
+    "fontFilePath": "font/FZLTDHK.TTF"
+  },
+  "fUniforms": [
+    {
+      "name": "u_fontSize",
+      "type": 3,
+      "data": [200]
+    },
+    {
+      "name": "u_topleft",
+      "type": 4,
+      "data": [40.0,40.0]
+    },
+    {
+      "name": "u_resolution",
+      "type": 4,
+      "data": [498, 280]
+    },
+    {
+      "name": "u_fontImage",
+      "type": 100
+    },
+    {
+      "name": "u_inner1Color_1",
+      "type": 6,
+      "data": [1.0039, 1.0039, 1.0039, 1]
+    },
+    {
+      "name": "u_inner1OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_shadow1Color_1",
+      "type": 6,
+      "data": [1, 0.3725, 0.7961, 1]
+    },
+    {
+      "name": "u_shadow1lineWidth",
+      "type": 3,
+      "data": [0]
+    },
+    {
+      "name": "u_shadow1OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_shadow1offset",
+      "type": 4,
+      "data": [-5, 5]
+    },
+    {
+      "name": "u_shadow1blurSize",
+      "type": 3,
+      "data": [0]
+    },
+    {
+      "name": "u_shadow2Color_1",
+      "type": 6,
+      "data": [1.0039, 0.9255, 0, 1]
+    },
+    {
+      "name": "u_shadow2lineWidth",
+      "type": 3,
+      "data": [15]
+    },
+    {
+      "name": "u_shadow2OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_shadow2offset",
+      "type":4,
+      "data": [0, 0]
+    },
+    {
+      "name": "u_shadow2blurSize",
+      "type": 3,
+      "data": [0]
+    },
+    {
+      "name": "u_shadow3Color_1",
+      "type": 6,
+      "data": [1, 0.3725, 0.7961, 1]
+    },
+    {
+      "name": "u_shadow3lineWidth",
+      "type": 3,
+      "data": [15]
+    },
+    {
+      "name": "u_shadow3OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_shadow3offset",
+      "type": 4,
+      "data": [-10, 10]
+    },        
+    {
+      "name": "u_shadow3blurSize",
+      "type": 3,
+      "data": [0]
+    }
+  ],
+  "fDefine": [
+    "#define  INLINE1_COLOR1\n",
+    "#define  SHAOW1_COLOR1\n",
+    "#define  SHAOW2_COLOR1\n",
+    "#define  SHAOW3_COLOR1\n"
+  ]
+}

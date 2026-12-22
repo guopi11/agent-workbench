@@ -1,0 +1,137 @@
+{
+  "name": "yellowCube",
+  "vertexShader": "shader/wordart.vert",
+  "fragmentShader": "shader/wordart.frag",
+  "fMetaData": {
+    "text": "花字",
+    "typesetting": 0,
+    "alignType": 0,
+    "fontFilePath": "font/FZLTDHK.TTF"
+  },
+  "fUniforms": [
+    {
+      "name": "u_fontSize",
+      "type": 3,
+      "data": [200]
+    },
+    {
+      "name": "u_topleft",
+      "type": 4,
+      "data": [40.0,40.0]
+    },
+    {
+      "name": "u_resolution",
+      "type": 4,
+      "data": [498, 280]
+    },
+    {
+      "name": "u_fontImage",
+      "type": 100
+    },
+    {
+      "name": "u_inner1Color_1",
+      "type": 6,
+      "data": [
+        1, 0.9569, 0.4000, 1
+      ]
+    },
+    {
+      "name": "u_inner1OpacityFillLinear",
+      "type": 6,
+      "data": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "u_outLine1Color_1",
+      "type": 6,
+      "data": [
+        0.3294,
+        0.1647,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "u_outLine1lineWidth",
+      "type": 3,
+      "data": [
+        4
+      ]
+    },
+    {
+      "name": "u_outLine1OpacityFillLinear",
+      "type": 6,
+      "data": [
+       1,
+       1,
+       1,
+       1
+      ]
+    },
+    {
+      "name": "u_shadow1Color_1",
+      "type": 6,
+      "data": [
+        1,
+        0.5529,
+        0.9412,
+        1
+      ]
+    },
+    {
+      "name": "u_shadow1lineWidth",
+      "type": 3,
+      "data": [
+        4
+      ]
+    },
+    {
+      "name": "u_shadow1OpacityFillLinear",
+      "type": 6,
+      "data": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "u_shadow1offset",
+      "type": 4,
+      "data": [
+        -5, -5
+      ]
+    },
+    {
+      "name": "u_shadow1outline1Color_1",
+      "type": 6,
+      "data": [
+        0.3294, 0.1647, 1, 1
+      ]
+    },
+    {
+      "name": "u_shadow1outline1lineWidth",
+      "type": 3,
+      "data": [
+        4
+      ]
+    },
+    {
+      "name": "u_shadow1blurSize",
+      "type": 3,
+      "data": [
+        0
+      ]
+    }
+  ],
+  "fDefine": [
+    "#define  INLINE1_COLOR1\n",
+    "#define  OUTLINE1_COLOR1\n",
+    "#define  SHAOW1_COLOR1\n",
+    "#define  SHAOW1_OUTLINE_COLOR1\n"
+  ]
+}

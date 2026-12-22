@@ -1,0 +1,12 @@
+# index.vue 11923-12443 草稿 & 折行 & 字幕
+- DraftData 11923-11954: videoSegments, textClips(当前组), imageClips, bgmClips, vocalsClips, mosaicClips, transitionClips?, exportOutputResolution?, candidateId?, highlightTaskId?, shortPlayCode?, shortPlayName?, savedAt, textClipsByMode?, textStyleMode?, recreateMaterials?(候选对象), activeMaterialKey?, insertedSoloKeys?, importedVideos?(ProjectVideoItem[])
+- persistDraftSnapshot 11992（静默）/ handleSaveDraft 11997（按钮「保存草稿」，提示「草稿已保存到本地」）
+- tryRestoreDraft 12012: 先精确 key；高光场景再扫描前缀按 highlightTaskId/shortPlayCode 匹配，props 为空取最新；二创只认本项目；videoSegments 为空不恢复；恢复后提示「已恢复草稿（保存于 …）」；二创额外恢复 recreateMaterials/activeMaterialKey/insertedSoloKeys/restoredHighlightTaskId/importedVideos
+- clearDraft 12100; cleanExpiredDrafts 12105: 两个前缀、>1天删、解析失败删
+- 折行 12128-12274: extractLinesFromElement 用 Range API 按视觉行插 \n；wrapTitleTextForClip 以 480 高 × 宽高比 为基准宽，line-height 1，pre-wrap+overflow-wrap break-word；wrapTextForPng 优先读预览 DOM
+- 字幕 12276-: subtitleRecognizer；subtitleRecognizingSegIds；占位条「字幕识别中…」在文字轨最下多一行
+- returnedJobIdUsed 12293: 退回后第一次提交沿用 jobId，之后不带
+- isSubtitleEdited: content≠subtitle.text；按字幕中心归属片段
+- countSubtitleLines: 按 SUBTITLE_STYLE 字体字号，框宽 = 80% × 480 × 宽高比
+- createSubtitleClip 12374: 字幕默认样式：ARIALBD 15 白 粗 居中 描边 #000 宽1；region {x10,y70,w80,h=clamp(5,20,15/480*100)}；subtitle:{text}；无花字
+- recognizeSegmentSubtitles 12411: auto 仅二创场景；请求 key `seg-${id}`, startMs=startTime*1000, endMs=endTime*1000；仅 http(s)；bizId 二创=projectId，高光=任务 ID

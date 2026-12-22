@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+# 本地数据：媒体存储 .data/media*（MEDIA_DIR）、种子媒体缓存 .data/media-seed-cache
+.data
+.env
+# 二期子代理的独立开发环境（只有本机连接串）
+.env.s[0-9]
+server/generated
+scripts/*.log

@@ -1,0 +1,12 @@
+{
+  "name": "agent-verify",
+  "private": true,
+  "type": "module",
+  "description": "本机验证工具：PGlite 数据库校验、免安装运行环境、浏览器界面测试（用系统 Edge，不下载浏览器）",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite-socket": "^0.0.20",
+    "node-llama-cpp": "^3.22.4",
+    "playwright-core": "^1.57.0"
+  }
+}

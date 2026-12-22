@@ -1,0 +1,14 @@
+# 没有 NVIDIA GPU 时叠加使用：去掉 GPU 预留，并默认换成更小的模型
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
+services:
+  ollama:
+    deploy: !reset {}
+  ollama-pull:
+    command:
+      - |
+        for m in ${OLLAMA_MODEL:-qwen3.5:4b} ${OLLAMA_FAST_MODEL:-}; do
+          echo "pulling $$m"; ollama pull $$m || exit 1
+        done
+  web:
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}

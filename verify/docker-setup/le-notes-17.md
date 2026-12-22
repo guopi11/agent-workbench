@@ -1,0 +1,27 @@
+# index.vue 14363-15140 快捷键/生命周期/框选
+- 快捷键仅 props.active 时注册（window keydown + keyup 捕获）14373
+- 输入焦点保护：可输入控件内不触发（color/checkbox/radio/range 等除外）；空格在数值框/收起的下拉/音量输入框里照常播放；焦点在隐藏输入框时自动 blur
+- handleRootPointerDownCapture 14433: 点不可聚焦区域时让输入框失焦
+- getShortcutLetter: e.key 字母或 e.code KeyX（兼容输入法）
+- deactivateEditorMedia 14459: 关 VEV 预览、暂停视频/预览/BGM/试听、停转场、关右键、退全屏
+- onMounted 14498: cleanExpiredDrafts, loadBgmList, loadFavoriteFonts, 无 segments & 无 returnedTaskData 时 tryRestoreDraft, draftRestoreChecked=true, 快捷键, resize, ResizeObserver
+- onActivated/onDeactivated keep-alive
+- 框选 14596-14788: 轨道背景空白处拖动 ≥4px 开始；视频/BGM/文字（data-selection-type）参与；Ctrl/⌘ 框选取并集否则替换；Ctrl/⌘ 点 文字/视频/BGM toggle 多选；图片/打码/人声单选
+- 快捷键表 handleKeyDown 14812-14980:
+  - VEV 预览弹窗开着时全部不处理
+  - 方向键焦点在滑块上时归滑块
+  - e.repeat 仅方向键生效
+  - Space 播放/暂停
+  - Ctrl/⌘+A 全选视频
+  - Ctrl/⌘+C 复制（视频优先整批；否则选中的文字/图片/模糊/BGM）到剪贴板
+  - Ctrl/⌘+X 剪切
+  - Ctrl/⌘+V 粘贴（剪贴板非空）
+  - V（无 Alt/Shift）立即分割
+  - Delete/Backspace 删除选中（多选整批；单选）
+  - B（无 Alt，含 Ctrl/⌘+B）切换分割模式
+  - Ctrl/⌘+Z（无 Shift）撤销；**无重做快捷键**
+  - Esc 分割模式下退出分割；否则取消选择
+  - ←/→ 步进：帧级缩放 2 帧(2/fps)，否则 总时长 1%（夹 [1/fps, 1s]）
+- getSelectedClipRef 14790: text>image>mosaic>bgm（人声/视频不在内；人声 Delete 无效？视频走 deleteSelectedTimelineClips）
+- selectAllVideoSegments/cancelTimelineSelection/clearSelection
+- FONT_URL_BASE 15042 'https://localized-test-1354483409.cos.ap-guangzhou.myqcloud.com/font/' + fontUrlMap (15043-15140)

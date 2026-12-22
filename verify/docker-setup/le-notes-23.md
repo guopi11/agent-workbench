@@ -1,0 +1,18 @@
+# confirm-store/index.vue (1-1120)
+- props scene, recreateProjectId(不再用于过滤), active；emit returnToLightEdit(taskData, {shortPlayName, recreateProjectId}) 70-76
+- 筛选 tab: all/processing/pending/stored 82；搜索 短剧名称/短剧ID/创建人/创建时间(daterange，默认近7天 getDefaultDateRange 89)；搜索/重置
+- ExportTask 字段 99-132
+- exportStatusMap 138-147: 0待导出(info,processing) 1导出中 2待确认(warning,pending) 3导出失败(error) 4已入库(success,stored) 5已退回(error)
+- PRODUCT_LINE_ID_MAP 152-164 appId↔code；PRODUCT_LINE_MATERIAL_TOKEN_MAP vibeshort vbsf / storyreel srsf / blinkdrama bdsf 172-176；产品线切换替换名称 token 192-206
+- filter → exportStatus: pending 2, stored 4, processing 1(注释:处理中含多个状态，后端按需扩展) 286-289
+- 列表接口按场景: 二创 fetchRecreateExportPage / 高光 fetchExportPage(easyExport=0)；pageSize 10 可选 10/20/50
+- pendingCount 当前页口径(Q-06)
+- 任务标题 getTaskTitle 230: 二创 taskTitle || [code, name, languageName].join(' ')；卡片标题 `${title} 原片轻加工(${segmentCount}条)`；副标题 `· taskNo · 创建于 createTime · 创建人：createBy`；右侧状态：待确认「⏳ 待确认入库」+「去确认」；已入库「✓ 已入库」；失败「导出失败」；退回「已退回」；其他「⚡ 状态名」
+- 点击卡片: 待确认→确认弹窗；已入库→只读弹窗
+- 弹窗 860px: 左视频预览(详情 segments[0].resultVideoUrl || detail.resultVideoUrl)；右：素材ID(只读) / 素材名称(输入) / 语言(下拉 fetchLanguageList，名称第 2 段) / 细分标签(二创必填) / 产品线(多选, highlightProductLineOptions；默认 ['shortmax']) / 创建人 / 片段数；按钮：只读「撤回入库」；待确认「× 退回重做」「✓ 确认入库」
+- 预填名称: task.materialName || `${shortPlayName||taskNo}_highlight`，二创经 toRecreatePrefillName；详情 materialName 覆盖
+- 校验 handleConfirmStore 594: 名称非空「请填写素材名称」；名称语言段为空 →「请选择语言」；二创无标签「请选择细分标签」；产品线≥1「请选择至少一个产品线」；**前端不校验 ztec**（后端校验，derivative-work-light-edit.ts 注释「入库时名称必须含 ztec」）
+- 确认请求: {exportTaskId, actionType:1, materialName, productLines, materialTag?(二创), languageCode?}；成功「确认入库成功」刷新
+- 撤回入库 handleCancelConfirm: dialog「撤回入库」…「任务恢复为「待确认」」→ cancelConfirm
+- 退回 handleReturn 668: 二创需 returnCheck.allowed（fetchRecreateProjectDetail(projectId).editable===true，否则「只能退回本人项目里的任务，请联系项目创建人处理」）；请求 actionType:2 → 返回提交参数 taskData；补 highlightTaskId/dramaId；提示「已退回，正在跳转轻加工页面...」；emit returnToLightEdit
+- 二创轮询: active 且有 0/1 状态 → 每 10s 静默刷新；active 由 false→true 刷新

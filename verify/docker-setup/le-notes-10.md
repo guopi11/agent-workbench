@@ -1,0 +1,16 @@
+# index.vue 9880-10460 参数模块
+- paramTitle 9906: 草稿/文字/图片/模糊/`N 段视频、M 段 BGM`/`片段 i · label`/曲名/人声/`切点 · L → R`
+- paramDraftInfo 9922: 剧名、剧 ID、输出分辨率、成片时长、片段数(视频 N 段 · BGM N 段 · 文字 N 个)
+- BGM 参数区「时长」滑杆已去掉（时长靠时间线拖）
+- 转场时长参数 9957-9968 上限 = boundary.maxDuration
+- 音量参数 9970-10175: 目标 videoIndexes/bgmIds/vocalsIds；dB；多段不一致显示「多个值」，滑杆停在最大值，相对调整；静音保持静音(Q-03)；撤销合并 1s；时间线片段上显示 dB（仅非 0dB 时）
+- 淡入淡出 10176-10246: 视频 & BGM（人声无）；上限 min(10s, 片段时长)，多选取最短；写回时 淡入+淡出 ≤ 时长，0.1 精度；片段首尾显示浅色弧线 getClipFadeWidths
+- handleAddTextFromCard 10266: 新文字普通默认样式
+- systemFlowerCards = flowerTextOptions 去掉「不使用」(26 款)；showTemplateFlowers=false（花字分页不显示模板花字）
+- handleApplySystemFlower 10293: 需选中文字；清 templateId；设 flowerText；字体校正
+- 系统花字卡片缩略图: word-art CSS + SDK 渲染「Drama」720x1280 字号48，优先级 10+index
+- 手动改字体/颜色/B/I/描边/阴影/背景 → 取消 templateId 高亮 10361
+- paramImageOpacity 10378: 0-100 默认 100 步长1 可撤销
+- paramMosaicBlurStrength 10401: 0-20 默认 5 步长1 可撤销
+- handleApplyPlainFlower 10428: 「无」重置字体/颜色/B/I/描边/阴影/背景，清花字
+- 转场预览元素 10451-10462: 独立 from/to <video>(crossOrigin) + canvas；phase idle/lead/blend/tail

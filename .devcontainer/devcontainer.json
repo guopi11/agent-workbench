@@ -1,0 +1,23 @@
+{
+  // GitHub Codespaces：在云端用 Docker Compose 启动 PostgreSQL + Redis + Ollama(CPU) + Web
+  // Codespaces 没有 GPU，所以叠加 docker-compose.cpu.yml，默认模型为 qwen3.5:4b
+  "name": "agent-workbench",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "agent-web",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/start.sh",
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

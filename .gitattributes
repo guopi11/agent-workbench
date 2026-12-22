@@ -1,0 +1,2 @@
+# shell 脚本必须是 LF，否则在 Linux 容器里无法执行（含 web/docker-entrypoint.sh）
+*.sh text eol=lf

@@ -1,0 +1,83 @@
+{
+  "name": "rainbow",
+  "vertexShader": "shader/wordart.vert",
+  "fragmentShader": "shader/wordart.frag",
+  "fMetaData": {
+    "text": "花字",
+    "typesetting": 0,
+    "alignType": 0,
+    "fontFilePath": "font/FZLTDHK.TTF"
+  },
+  "fUniforms": [
+    {
+      "name": "u_fontSize",
+      "type": 3,
+      "data": [200]
+    },
+    {
+      "name": "u_topleft",
+      "type": 4,
+      "data": [40.0,40.0]
+    },
+    {
+      "name": "u_resolution",
+      "type": 4,
+      "data": [498, 280]
+    },
+    {
+      "name": "u_fontImage",
+      "type": 100
+    },
+    {
+      "name": "u_inner1map",
+      "type": 102,
+      "data": ["image/map.png"]
+    },
+    {
+      "name": "u_inner1Color_1",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_inner1OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_outLine1Color_1",
+      "type": 6,
+      "data": [0, 0, 0, 1]
+    },
+    {
+      "name": "u_outLine1lineWidth",
+      "type": 3,
+      "data": [5]
+    },
+    {
+      "name": "u_outLine1OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    },
+    {
+      "name": "u_outLine2Color_1",
+      "type": 6,
+      "data": [1.0039, 1.0039, 1.0039, 1]
+    },
+    {
+      "name": "u_outLine2lineWidth",
+      "type": 3,
+      "data": [10]
+    },
+    {
+      "name": "u_outLine2OpacityFillLinear",
+      "type": 6,
+      "data": [1, 1, 1, 1]
+    }
+  ],
+  "fDefine": [
+    "#define  INLINE1_COLOR1\n",
+    "#define  INLINE1_MAP\n",
+    "#define  OUTLINE1_COLOR1\n",
+    "#define  OUTLINE2_COLOR1\n"
+  ]
+}

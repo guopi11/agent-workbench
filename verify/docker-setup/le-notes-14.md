@@ -1,0 +1,16 @@
+# index.vue 12443-13143 字幕结果/换组合/二创素材
+- 字幕识别结果处理 12443-12540: 失败片段保留原字幕；filterCuesByDominantScript；替换片段范围内(按中心)旧字幕；resolveCueOverlaps + cutCuesForRange + splitCueByLines(≤2行)；字幕行 findFreeSubtitleRow；可撤销时进栈；提示文案: 失败「字幕识别失败/N 段视频字幕识别失败：原因，可在「文本」里点「识别字幕」重试」或「，已保留原字幕」；手动成功「已识别 N 句字幕」/「未识别到台词」
+- handleRecognizeSubtitleCard 12552: 「文本」标签「识别字幕」卡片；无视频提示「请先添加视频片段」；选中视频识别选中的否则全部；都在识别中提示「字幕识别中，请稍候」；有改过的字幕先确认 dialog「重新识别字幕」「其中 N 句字幕已修改过，重新识别会覆盖修改。」
+- 换组合 12585-12778: captureComboSnapshot；fitPercentClipsToNewDuration；getAudioClipMaxEnd；fitKeptClipsToNewDuration；withFreshComboSegmentIds；switchComboKeepingEdits → replaceVideoTrackKeepingEdits(清字幕、按新时长截断/延长、清转场、清 insertedSoloKeys、进撤销、精确时长回来后再对齐) → 自动重新识别字幕(仅二创)；提示「已换成该组合，文字、BGM、贴片和打码已保留」
+- 二创素材 12780-13140:
+  - recreateSubTab 'ec'|'placed'|'episode'；addedPlacedIds
+  - loadRecreateMaterials(shortPlayCode) 12842: 并行 fetchGetCampaignList(buildPlacedQueryParams) / fetchQueryDrama(code) → hookEpisode / fetchRecreateSourcePlayEpisodes(code) → [{shortPlayCode, episodes[{episodeNum, videoUrl, duration}]}]；取同 code 或第一条；默认集数 1~卡点集（未知只第1集）
+  - ensureEpisodeDurations: 缺时长才探测，失败记 0 插入时跳过
+  - resolvePlacedVideoUrl: 列表无地址时 fetchGetCampaignVideoUrl(materialId, appId)，取 data || response.data.msg || response.data.data；缓存
+  - buildPlacedSegment: 截取前 min(60s, 时长)，可右拉到结尾；label=素材全称；sourceType placed, materialId
+  - buildEpisodeSegments: 每集一段 0~duration，label `EPxx 正片`，sourceType episode
+  - buildProjectVideoSegment: 整段，label=item.name，sourceType project，duration 字符串转数字/探测
+  - insertExternalMaterialAt 13018: 失败文案；插入到播放片段前时重新 seek；成功文案 project「已插入「name」到第 n 段位置」/ placed「已插入「shortName」，默认截取前 1 分钟，可向右拉长」/ episodes「已插入 N 集正片（M 集取不到时长已跳过）」；都不自动识别字幕
+  - projectVideoItems = importedVideoItems（二创）
+  - importedVideoSeq / hasPendingVideoImport: props.importVideos.seq > 已处理
+  - recreateEmptyText: 「正在导入素材…」/「请先在「AI制作」选中视频，点「导出到轻加工」」

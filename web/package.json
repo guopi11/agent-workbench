@@ -1,0 +1,55 @@
+{
+  "name": "agent-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "投放 AI 数据分析助手 + 二创工作台（创作助手）——Nuxt 全栈重构版，本地 Qwen 模型",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare && prisma generate",
+    "typecheck": "nuxt typecheck",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force",
+    "smoke": "tsx scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.6",
+    "@langchain/langgraph": "^1.8.1",
+    "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
+    "@langchain/ollama": "^1.3.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@types/busboy": "^1.5.4",
+    "@vue-flow/background": "^1.3.2",
+    "@vue-flow/controls": "^1.1.3",
+    "@vue-flow/core": "^1.48.2",
+    "busboy": "^1.6.0",
+    "dayjs": "^1.11.23",
+    "dotenv": "^17.2.0",
+    "ioredis": "^6.2.0",
+    "markdown-it": "^15.2.0",
+    "naive-ui": "^2.45.3",
+    "nuxt": "^4.7.1",
+    "pg": "^8.23.1",
+    "vue": "^3.5.48",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.2",
+    "vue-tsc": "^3.4.4"
+  }
+}

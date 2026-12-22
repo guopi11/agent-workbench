@@ -1,0 +1,17 @@
+# Windows + NVIDIA 显卡、Docker 跑在 WSL2 里（没有 NVIDIA Container Toolkit）时叠加使用：
+# 模型继续跑在 Windows 上用 GPU（verify/llama-ollama.mjs 或原生 Ollama），容器里只放 PostgreSQL、Redis 和 Web。
+#
+# 用 verify/docker-setup/up-windows-gpu.ps1 启动。它会探测宿主机地址、让模型服务监听该地址，再执行：
+#   docker compose -f docker-compose.yml -f docker-compose.windows-gpu.yml up -d
+#
+# 需要先设置 WINDOWS_HOST_IP（up-windows-gpu.ps1 写在 .env.windows-gpu 里，用 --env-file 传入）。
+services:
+  # 容器里的 Ollama 不启用：只有显式指定 profile "container-llm" 才会起来
+  ollama:
+    profiles: ["container-llm"]
+  ollama-pull:
+    profiles: ["container-llm"]
+  web:
+    environment:
+      OLLAMA_BASE_URL: http://${WINDOWS_HOST_IP:?请用 up-windows-gpu.ps1 启动，它会设置 WINDOWS_HOST_IP}:11434
+      NUXT_OLLAMA_BASE_URL: http://${WINDOWS_HOST_IP:?请用 up-windows-gpu.ps1 启动，它会设置 WINDOWS_HOST_IP}:11434

@@ -1,0 +1,22 @@
+# index.vue 2290-3780
+- togglePlay 2236-2314: 预览浮层时控制预览；转场预览时退出；末尾再播从头
+- 选中状态 2317-2345: selectedVideoSegmentIds[], selectedBgmClipIds[], activeVolumeTrack 'video'|'bgm'|'vocals', selectedVideoSegIndex, selectedTextClipId, selectedTextClipIds(多选), selectedBgmClipId, selectedVocalsClipId, selectedImageClipId, selectedMosaicClipId, 框选 box
+- 文字多选：Ctrl/⌘ 点击 toggle；混选（文字+视频/BGM）时文字不设主选，参数区给音量 (2363-2395)
+- handleTimelineClick 2397: 点空白=seek（暂停保持暂停），并清空所有选中 -> 参数区回草稿信息；分割模式下不 seek
+- 播放头拖拽 2446；seekToGlobalTime 2484
+- handleSegmentClick 2562: Ctrl/⌘ 不处理（多选在 pointerdown 捕获）；选中不移动播放头；只 Ctrl/⌘ 加选不做 Shift
+- 缩放 2605-3044: MIN 2 MAX 200 DEFAULT 8 px/s; ZOOM_STEP_RATIO 1.25; 滑杆 0-1000 对数映射; RULER_FPS 30 (TODO Q-12); 主刻度≥70px 短刻度≥6px; 候选帧 [1,2,3,4,5,6,8,10,12,15] 秒 [1,2,5,10,15,30,60,120,300,600,900,1800,3600]; 刻度标签 mm:ss 或 Nf；只渲染可见区±200px; Ctrl+滚轮/触控板捏合缩放(时间线内)；锚点：播放头在可见区则以播放头，否则左边缘
+- LABEL_WIDTH 72；字号基于 480px 高换算 getFontSizePx 2649
+- 布局 2672-2790: 编辑区铺满窗口，最小 600px；≤1024px 单列堆叠
+- 时间线宽 = 总时长×px/s + 尾部留白 max(80, 30%可见宽)
+- 播放自动翻屏跟随 3046-3093（用户滑走后暂停跟随）
+- toggleSnap 3095: 吸附开启时文字/图片轨重排首尾相接（normalizeTrack），音频不参与
+- 分割模式 3109-3220: 按钮/B/Esc；分割线跟随鼠标，逐帧预览画面（RULER_FPS 帧号去重 latest-wins，seek 超时 300ms）；分割线时间码 mm:ss:ff
+- 悬停黄线 3220；刻度尺 hover scrub 100ms 节流、0.05s 去重，播放头停靠 scrubReturnTime，移出回位
+- BgmClip 3434-3457 (id,name,audioUrl,startPercent,widthPercent,maxDuration,volume,waveform?,fadeInSec?,fadeOutSec?,sourceOffset?)
+- BGM_FADE_MAX_SEC 10；getBgmFadeGain 线性
+- vocalsClips 结构同 BGM；muteVideo/muteBgm/muteVocals 轨道静音
+- disabledTracks: text/image/mosaic(特效)/bgm/vocals；toggleTrackDisabled 当前无入口（V 改给立即分割）3503
+- 音量多选 3512-3637：视频+BGM 混选同时作用；applyVideoSegmentsVolume val==0 -> muted
+- BGM 列表 3647-3760: pageSize 5；搜索 name；uploader scope mine(默认, 按 currentUserId)/all；收藏 fetchFavoriteBgm/fetchUnfavoriteBgm 后整页重查（后端置顶）
+- handleAddBgm 3734: 宽度 = duration/总时长；接在已有 BGM 末尾；剩余空间不足截短(若剩余>AUDIO_MIN_WIDTH 2%)；volume 100；自动选中

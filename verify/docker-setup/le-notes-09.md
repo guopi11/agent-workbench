@@ -1,0 +1,22 @@
+# index.vue 9120-9880
+- splitVideoSegmentAt 9104: 左段沿用原 id，保留淡入；右段新 id 保留淡出；label EPxx
+- splitAudioClipAt 9157: 右段 sourceOffset += local；波形按比例切；边缘按可见部分判断
+- splitPercentClipAt 9202: 文字/图片/模糊复制两份；文字动画 splitTextAnimation
+- splitClipAt 9248 成功提示「已分割，按 Ctrl+Z 可撤销」
+- 撤销 undoLastSplit 9349：按类型；分割撤销需两段未被挪动/拉伸/删除（spanKey）；提示文案
+- handleSplitClickCapture 9389: 分割模式点击片段(data-split-track/data-split-id)从点击处切；点空白提示「请点击要分割的片段」
+- splitAtPlayhead 9432: 「立即分割」按钮 / 快捷键 V：有选中非视频片段切它（播放头需在其上），否则切播放头下的视频
+- 打码覆盖层拖动(居中吸附)/缩放（最小 5%）9475-9551
+- TransitionClip 9553 {rightSegId, type: VolcTransitionType, duration 0.2-3}
+- normalizeVolcTransitionClips 9567 草稿清洗
+- transitionDisabled: <2 段
+- 缩略图 9592-9664: 168×96，requestIdleCallback；hover 播放 40ms/帧 13 帧，末帧停 400ms
+- VideoBoundary 9666 {id=右段id,index,left,right,time,maxDuration=min(3,left.duration,right.duration),transition}
+- resolvedTransitions 9710: maxDuration>=0.2 才有效，时长按 maxDuration 夹紧
+- selectBoundary 9734: 两侧需各≥0.2s，否则提示；handleBoundaryClick 9749: 点切点「+」→ 打开转场标签
+- handleTransitionTabClick 9762: <2 段提示「请先添加或拆分视频片段」；不自动选切点
+- handleSelectTransitionType 9773: 未选切点提示「请先在时间线上点击两个片段之间的切点」；应用并立即预览
+- handleTransitionDurationChange 9796；handleRemoveTransition 9812（删除后输入恢复默认 0.5）；pushTransitionParamUndo 9827；handleReplayTransition 9849
+- ParamTarget 9859: 'draft'|'text'|'image'|'mosaic'|'mixed'|'video'|'bgm'|'vocals'|'boundary'
+- paramTextTab 'basic'|'flower'|'anim'
+- paramTarget 优先级 text>image>mosaic>mixed>音量轨>boundary>draft

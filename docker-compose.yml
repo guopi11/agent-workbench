@@ -1,0 +1,122 @@
+# 一键启动：PostgreSQL + Redis + Ollama(Qwen) + Web
+#   docker compose up -d                 # 启动（首次会下载模型，约 7GB）
+#   docker compose logs -f ollama-pull   # 查看模型下载进度
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d   # 没有 NVIDIA GPU 时
+name: agent
+
+x-ollama-env: &ollama-env
+  OLLAMA_KEEP_ALIVE: 30m
+  OLLAMA_FLASH_ATTENTION: "1"
+  OLLAMA_KV_CACHE_TYPE: q8_0
+  OLLAMA_NUM_PARALLEL: "2"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agent}
+      POSTGRES_DB: ${POSTGRES_DB:-agent}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agent} -d ${POSTGRES_DB:-agent}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 本地大模型（NVIDIA GPU）。需要 Docker Desktop 开启 WSL2 + 安装 NVIDIA 驱动
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment: *ollama-env
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # 一次性任务：下载模型（已下载过会秒完成）
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama: { condition: service_healthy }
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for m in ${OLLAMA_MODEL:-qwen3.5:9b} ${OLLAMA_FAST_MODEL:-}; do
+          echo "pulling $$m"; ollama pull $$m || exit 1
+        done
+    restart: "no"
+
+  web:
+    build:
+      context: ./web
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        APT_MIRROR: ${APT_MIRROR:-}
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      # 给 prisma migrate、种子脚本、入口脚本用（运行时直接读 process.env）
+      DATABASE_URL: postgresql://${POSTGRES_USER:-agent}:${POSTGRES_PASSWORD:-agent}@postgres:5432/${POSTGRES_DB:-agent}
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+      OLLAMA_FAST_MODEL: ${OLLAMA_FAST_MODEL:-}
+      OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
+      SEED_ON_START: ${SEED_ON_START:-if-empty}
+      GENERATE_PROVIDER: mock
+      # 给 Nuxt 的 runtimeConfig 用：nuxt.config.ts 里的 process.env.* 在构建镜像时就已求值并写死为 localhost，
+      # 运行时只有 NUXT_ 前缀的变量才能覆盖它们
+      NUXT_DATABASE_URL: postgresql://${POSTGRES_USER:-agent}:${POSTGRES_PASSWORD:-agent}@postgres:5432/${POSTGRES_DB:-agent}
+      NUXT_REDIS_URL: redis://redis:6379/0
+      NUXT_OLLAMA_BASE_URL: http://ollama:11434
+      NUXT_OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+      NUXT_OLLAMA_FAST_MODEL: ${OLLAMA_FAST_MODEL:-}
+      NUXT_OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      NUXT_OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
+      NUXT_GENERATE_PROVIDER: mock
+      # 媒体存储（命名卷 media）与 FFmpeg（镜像里 apt 安装，在 PATH 上，路径留空即可）
+      MEDIA_DIR: /app/.data/media
+      NUXT_MEDIA_DIR: /app/.data/media
+      MEDIA_SEED_CACHE_DIR: /app/.data/media/.seed-cache
+      MEDIA_UPLOAD_MAX_MB: ${MEDIA_UPLOAD_MAX_MB:-500}
+      NUXT_MEDIA_UPLOAD_MAX_MB: ${MEDIA_UPLOAD_MAX_MB:-500}
+      MEDIA_FONT_FILE: /usr/share/fonts/truetype/wqy/wqy-microhei.ttc
+      NUXT_MEDIA_FONT_FILE: /usr/share/fonts/truetype/wqy/wqy-microhei.ttc
+    volumes: [media:/app/.data/media]
+    ports: ["${WEB_PORT:-3000}:3000"]
+
+volumes:
+  pgdata:
+  redisdata:
+  ollama:
+  media:

@@ -1,0 +1,28 @@
+# API & 辅助
+- highlight.ts: fetchQueryDrama GET /putin/highlight/task/queryDrama?shortPlayCode (7-13) → hookEpisode
+- fetchExportPage POST /putin/highlight/export/page (297-320) 参数 pageNum,pageSize,exportStatus,highlightTaskId,shortPlayName,shortPlayCode,createBy,startDate,endDate,easyExport(0确认入库/1导出列表),exportSource,recreateProjectId
+- fetchBatchDownloadUrls POST /putin/highlight/export/batchDownloadUrls (ids[])
+- HighlightExportDetail 356-374, DetailSegment 340-354, DetailSegmentRange 333-338(videoUrl, segmentType)
+- fetchExportDetail GET /putin/highlight/export/detail/{id}
+- BgmListQuery 389-406, BgmItem 408-428, fetchBgmList POST /putin/campaign/material/bgm/global/list (默认 pageSize 10，页面传 5)
+- HighlightExportTitleConfig 454-536, BgmConfig 538-569, ImageConfig 571-605, SegmentRange 607-647, MosaicConfig 649-670, Resolution 672-675, SubmitReq 677-739
+- fetchSubmitHighlightExport POST /putin/highlight/export/create；fetchSubmitHighlightExportVolc POST /putin/highlight/export/create-volc
+- HighlightExportConfirmReq 761-783 {exportTaskId, actionType 1确认/2退回, materialName?, productLines?, productLine?, materialTag? aiyp|aiqt, languageCode?}
+- fetchConfirmHighlightExport POST /putin/highlight/export/confirm；fetchCancelConfirmHighlightExport POST /putin/highlight/export/cancelConfirm/{id}
+- SeparationTaskCreateReq 806-816; SeparationTaskResp 818-842 (waveform 每0.04s 一点, JSON string)；POST /putin/separation/task/create；GET /putin/separation/task/get?taskId
+- 字幕 871-987: MAX_ITEMS 20, MAX_TOTAL 5min；类型；POST /putin/subtitle/task/submit (headers repeatSubmit false)；GET /putin/subtitle/task/get?taskNo (suppressErrorMessage)；后端 24h 缓存
+- 字体模板 990-1048: POST /putin/highlight/fontTemplate/page；GET /{id}；POST /save {id?, templateName, fontStyleJson}；DELETE /{id}
+- 字体收藏 1057-1089: POST /putin/highlight/fontFavorite/favorite {fontFile}；DELETE 同 URL {fontFile}；GET /favorite/list → [{fontFile, createTime}]
+- highlight-track.ts: POST /putin/highlight/track/report、/batchReport；事件枚举 7 种；tracker 500ms/10 条批量
+- derivative-work-light-edit.ts: GET /campaign/material/replication/source-play/episodes?shortPlayCode → RecreateSourcePlayEpisodes[]；POST /putin/recreate/export/create → number(任务ID)；RecreateExportSegmentRange(sourceType 'project'|'placed', materialId number)；RecreateExportSubmitReq；POST /putin/recreate/export/page；GET /putin/recreate/export/detail/{id}；POST /putin/recreate/export/confirm（退回返回提交参数）；POST /putin/recreate/export/cancelConfirm/{id}；deprecated GET /putin/recreate/light-edit/placed-materials
+- RecreateExportPageQuery.exportStatus 0待导出 1导出中 2导出成功(待确认) 3导出失败 4已入库 5已退回
+- RecreateExportTaskRow / RecreateExportDetail 字段
+- bgmLibrary.ts: POST/DELETE /putin/campaign/material/bgm/favorite/{id}
+- materialLibrary.ts: POST /putin/material/report/reportList (fetchGetCampaignList)；GET /putin/material/report/getVideoUrl/{materialId}?appId
+- video-proxy.ts: dev /video-proxy?url= ；prod {baseURL}/putin/video/proxy?url=
+- OSS 上传 POST {baseURL}/resource/oss/upload
+- 字体 COS: https://localized-test-1354483409.cos.ap-guangzhou.myqcloud.com/font/ (腾讯云 COS)
+- use-bgm-preview.ts: 单例 Audio，toggle/togglePlayPause/seek/pause/isPlayingItem；beforePlay 暂停播放器
+- material-tag.ts: 选项 AI原片 aiyp / AI前贴 aiqt；名称格式 短剧ID_语言简称_渠道_设计师_日期_优化部门_ec-序号-细分标签-ztec；toRecreatePrefillName / applyMaterialTagToName
+- product-line.ts: highlightProductLineOptions = productLineOptions 去 dramarush + H5(dramadrop)
+- amk-editor (amkRequestJson) 源码未提供

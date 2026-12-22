@@ -1,0 +1,16 @@
+# template 15253-15852
+- 顶部操作栏: 「← 返回 AI制作」(二创)/「← 返回候选」；标题「原片轻加工」；剧名 Tag；剧 code；「N 个片段」Tag；输出分辨率下拉(1080×1920/720×1280)；「保存草稿」；「提交导出」(primary)
+- 空状态：二创 + 分类开 → 拖放区「把下方素材拖到这里开始剪辑；也可以在「AI制作」选中视频后点「导出到轻加工」」+ RecreateMaterialPanel；二创分类关 → NEmpty recreateEmptyText；高光 → 「请先从候选高光导出片段到轻加工」
+- edit-layout 网格: 左 aside.edit-preview(播放器)；右上 工具面板 NCard.tool-panel + 参数模块；下排 时间线
+- 播放器：标题「播放器」+ 总时长 + 「安全线」切换按钮；video-stage > video-container(aspect-ratio=视频比例)：
+  - 素材预览浮层(material-preview-layer: video + 「素材预览 · 不影响时间线」+ ✕；非二创时叠播放键+进度条+时间)
+  - 主 video.video-player
+  - 转场层 from/to video (opacity 切换) + canvas
+  - 角标：「转场预览」/ 当前内联转场名 / 「正在加载下一段…」
+  - 安全线 safety-frame；居中参考线
+  - 文字覆盖层 text-title-box(z-index 6+row)：背景层、花字 CSS 叠层、SDK 花字贴图 img、text-title-content；选中时 4 角缩放
+  - 图片覆盖层(中心定位，选中时缩放点)；打码覆盖层(选中时显示「模糊」标签+缩放点)
+  - 播放控制：进度条(上行) + 播放键 + 时间 mm:ss.cc / 总时长 + (音量控件 v-if=false 已隐藏) + 全屏
+- 工具面板标签: 素材(数量徽标) / 文本 / BGM / 特效 / 转场(<2 段置灰) / 模版
+  - 素材: 二创分类开 → RecreateMaterialPanel；二创分类关 → ProjectVideoPanel；高光(或旧草稿有高光素材) → MaterialPanel
+  - 文本: 卡片「文字标题 +」(handleAddTextFromCard)、「识别字幕」…

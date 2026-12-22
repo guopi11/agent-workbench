@@ -1,0 +1,445 @@
+// 数据模型：投放 AI 数据分析助手 + 二创工作台（创作助手）
+// 原项目为 MySQL（RuoYi），此处迁移到 PostgreSQL；表结构按功能简化，字段语义与原表对齐。
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../server/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================ 用户与组织
+
+model OptimizerGroup {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique // 如「福州九组」
+  line      String   @default("putin") // putin=投放线 design=设计线
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id            Int             @id @default(autoincrement())
+  username      String          @unique
+  passwordHash  String
+  nickname      String
+  /// optimizer=投放者（优化师） observer=观察者（产品/运营/管理） designer=二创设计师 admin=管理员
+  role          String
+  /// 权限码，如 putin:ai:chat、putin:recreate:assistant
+  permissions   String[]
+  /// 优化师缩写，如 yzf、cpy（lookupDictionary 用）
+  optimizerCode String?         @unique
+  groupId       Int?
+  group         OptimizerGroup? @relation(fields: [groupId], references: [id])
+  /// 二创积分余额
+  points        Int             @default(0)
+  status        String          @default("active")
+  createdAt     DateTime        @default(now())
+
+  adReports        AdDailyReport[]
+  materials        Material[]
+  conversations    AiConversation[]
+  projects         RecreateProject[]
+  personalAssets   PersonalAsset[]
+  generateTasks    GenerateTask[]
+  pointsLedger     PointsLedger[]
+  assistantThreads AssistantThread[]
+}
+
+// ============================================================ 投放报表（数据分析助手的数据源）
+
+model Drama {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique // 短剧编码，如 860282
+  name        String
+  nameEn      String?
+  genre       String // 题材：霸总、复仇、甜宠、悬疑…
+  ipName      String? // 同 IP 不同版本共用
+  language    String // en/es/pt/...
+  productLine String // ShortTV / ReelShort 等产品线
+  releaseDate DateTime @db.Date
+  episodes    Int      @default(60)
+  synopsis    String?
+  createdAt   DateTime @default(now())
+
+  adReports       AdDailyReport[]
+  materials       Material[]
+  projects        RecreateProject[]
+  personAssets    PersonAsset[]
+  highlightPoints HighlightPoint[]
+}
+
+/// 广告日报（事实表）：一行 = 日期 × 短剧 × 优化师 × 渠道 × 国家
+model AdDailyReport {
+  id          BigInt   @id @default(autoincrement())
+  statDate    DateTime @db.Date
+  dramaId     Int
+  drama       Drama    @relation(fields: [dramaId], references: [id])
+  optimizerId Int
+  optimizer   User     @relation(fields: [optimizerId], references: [id])
+  channel     String // tt/fb/gg/snap
+  country     String // US/BR/MX/...
+  spend       Decimal  @db.Decimal(14, 2)
+  revenue     Decimal  @db.Decimal(14, 2)
+  impressions Int
+  clicks      Int
+  installs    Int
+  payUsers    Int
+
+  @@index([statDate])
+  @@index([dramaId, statDate])
+  @@index([optimizerId, statDate])
+}
+
+model Material {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  name        String
+  dramaId     Int
+  drama       Drama    @relation(fields: [dramaId], references: [id])
+  designerId  Int?
+  designer    User?    @relation(fields: [designerId], references: [id])
+  type        String // video/image
+  durationSec Int?
+  coverUrl    String?
+  /// AI 内容分析：冲突、情绪、叙事、开场、BGM（原 analyzeMaterialReference 的结果）
+  aiAnalysis  Json?
+  createdAt   DateTime @default(now())
+
+  dailyReports MaterialDailyReport[]
+}
+
+model MaterialDailyReport {
+  id          BigInt   @id @default(autoincrement())
+  statDate    DateTime @db.Date
+  materialId  Int
+  material    Material @relation(fields: [materialId], references: [id])
+  spend       Decimal  @db.Decimal(14, 2)
+  revenue     Decimal  @db.Decimal(14, 2)
+  impressions Int
+  clicks      Int
+  installs    Int
+
+  @@index([materialId, statDate])
+}
+
+/// 同 IP 高光剪辑点（referenceSameIpHighlights 用）
+model HighlightPoint {
+  id        Int    @id @default(autoincrement())
+  dramaId   Int
+  drama     Drama  @relation(fields: [dramaId], references: [id])
+  episode   Int
+  startSec  Int
+  endSec    Int
+  score     Int
+  summary   String
+}
+
+/// 内部知识库（searchKnowledgeBase 用）
+model KnowledgeDoc {
+  id        Int      @id @default(autoincrement())
+  title     String
+  category  String // 创编报错 / 权限 / 素材 / 制度
+  content   String
+  keywords  String[]
+  createdAt DateTime @default(now())
+}
+
+// ============================================================ 数据分析助手：会话 / 消息 / 反馈 / 审计
+
+model AiConversation {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id])
+  title     String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  deletedAt DateTime?
+  messages  AiMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiMessage {
+  id             Int            @id @default(autoincrement())
+  conversationId Int
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user/assistant
+  content        String
+  reasoning      String?
+  imageUrls      String[]
+  /// 本轮工具调用轨迹 [{tool,args,summary,durationMs,ok}]
+  toolTrace      Json?
+  /// 数据卡片的查询规格（历史卡片重新签发预览令牌用）
+  querySpecs     Json?
+  dataCards      Json?
+  followUps      Json?
+  status         String         @default("success") // success/cancelled/error
+  tokenUsage     Json?
+  createdAt      DateTime       @default(now())
+  feedbacks      AiFeedback[]
+
+  @@index([conversationId, id])
+}
+
+model AiFeedback {
+  id        Int       @id @default(autoincrement())
+  messageId Int
+  message   AiMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    Int
+  /// 1=赞 0=踩
+  helpful   Int?
+  reason    String?
+  /// 表格级反馈的卡片 ID；整条回答的反馈为空串
+  cardId    String    @default("")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([messageId, userId, cardId])
+}
+
+/// 前端行为埋点与拒绝建议（原 /track、/reject）
+model AiTrackEvent {
+  id        BigInt   @id @default(autoincrement())
+  userId    Int
+  event     String
+  props     Json?
+  createdAt DateTime @default(now())
+
+  @@index([event, createdAt])
+}
+
+/// 每次 Agent 运行的审计记录（原 ai_audit / hi_ai_request_log）
+model AiRunAudit {
+  id              BigInt   @id @default(autoincrement())
+  runId           String   @unique
+  conversationId  Int
+  userId          Int
+  clientRequestId String?
+  model           String
+  status          String // success/cancelled/error/timeout
+  steps           Int
+  toolCalls       Int
+  durationMs      Int
+  tokenUsage      Json?
+  groundingIssues Json?
+  error           String?
+  createdAt       DateTime @default(now())
+}
+
+// ============================================================ 二创工作台
+
+model RecreateProject {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id])
+  name          String
+  dramaId       Int?
+  drama         Drama?    @relation(fields: [dramaId], references: [id])
+  description   String?
+  /// 画布 JSON：{ production: { copies, unboundMaterials, unboundNodes, ...seq } }
+  canvas        Json
+  canvasVersion Int       @default(1)
+  status        String    @default("active")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  changes       CanvasChange[]
+  tasks         GenerateTask[]
+  threads       AssistantThread[]
+}
+
+/// 画布变更记录（原 canvas ops 记录，保留 30 天用于补拉）
+model CanvasChange {
+  id          BigInt          @id @default(autoincrement())
+  projectId   Int
+  project     RecreateProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromVersion Int
+  toVersion   Int
+  opType      String
+  source      String // user/agent/system
+  payload     Json
+  createdAt   DateTime        @default(now())
+
+  @@index([projectId, toVersion])
+}
+
+model PersonalAsset {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  type        String // image/video
+  name        String
+  url         String
+  cover       String?
+  durationSec Int?
+  source      String   @default("upload") // upload/generated
+  createdAt   DateTime @default(now())
+}
+
+/// 人物公共资产库（原 personasset，由 VidGuard 角色参考图产出）
+model PersonAsset {
+  id        Int    @id @default(autoincrement())
+  actorCode String @unique
+  roleName  String
+  dramaId   Int
+  drama     Drama  @relation(fields: [dramaId], references: [id])
+  /// [{imageId,imageType: closeup|three_view|supplement,url}]
+  images    Json
+}
+
+/// 生成模型目录（原 kindOptions）
+model GenerateModel {
+  code          String   @id
+  kind          String // image/video
+  name          String
+  pointsPerUnit Int // 图片=每张，视频=每秒
+  maxCount      Int
+  ratios        String[]
+  resolutions   String[]
+  durations     Int[]
+  enabled       Boolean  @default(true)
+}
+
+model GenerateTask {
+  id             String           @id @default(uuid())
+  userId         Int
+  user           User             @relation(fields: [userId], references: [id])
+  projectId      Int
+  project        RecreateProject  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind           String // image/video
+  model          String
+  prompt         String
+  params         Json // {ratio,resolution,count,duration}
+  /// 1=手动 2=创作助手
+  source         Int              @default(1)
+  purpose        String?
+  materialNodeId String?
+  draftNodeId    String?
+  pointsFrozen   Int
+  status         String           @default("running") // running/finished
+  createdAt      DateTime         @default(now())
+  results        GenerateResult[]
+}
+
+model GenerateResult {
+  id         String       @id @default(uuid())
+  taskId     String
+  task       GenerateTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  /// 画布上的结果节点 ID
+  nodeId     String       @unique
+  status     String       @default("queued") // queued/generating/succeeded/failed
+  url        String?
+  cover      String?
+  failReason String?
+  assetId    Int?
+  attempts   Int          @default(0)
+  /// 画布放置是否完成（未完成由补偿任务处理，原 RecreateAgentPlacementTask）
+  placed     Boolean      @default(false)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([status])
+}
+
+model PointsLedger {
+  id           BigInt   @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id])
+  change       Int
+  type         String // grant/freeze/settle/refund
+  taskId       String?
+  balanceAfter Int
+  remark       String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// ============================================================ 创作助手：技能 / 会话 / 运行 / 卡片
+
+model AssistantSkill {
+  slug        String  @id
+  name        String
+  description String
+  version     Int     @default(1)
+  icon        String?
+  /// 选择技能后追加到系统提示词的说明
+  instruction String
+  enabled     Boolean @default(true)
+}
+
+model AssistantThread {
+  id            String             @id @default(uuid())
+  projectId     Int
+  project       RecreateProject    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId        Int
+  user          User               @relation(fields: [userId], references: [id])
+  title         String?
+  status        String             @default("active") // active/archived
+  taskPlan      Json?
+  lastMessageAt DateTime?
+  createdAt     DateTime           @default(now())
+  messages      AssistantMessage[]
+  runs          AssistantRun[]
+
+  @@index([projectId, userId, status])
+}
+
+model AssistantMessage {
+  id        String          @id @default(uuid())
+  threadId  String
+  thread    AssistantThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  seq       Int
+  role      String // user/assistant
+  content   String
+  /// 消息块：text/thinking/tool/plan/task/interaction/notice/error（由运行事件投影）
+  blocks    Json            @default("[]")
+  mentions  Json            @default("[]")
+  skill     Json?
+  status    String          @default("complete") // streaming/complete/error/cancelled/interrupted
+  runId     String?
+  createdAt DateTime        @default(now())
+
+  @@unique([threadId, seq])
+}
+
+model AssistantRun {
+  id              String                 @id @default(uuid())
+  threadId        String
+  thread          AssistantThread        @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId          Int
+  clientMessageId String?
+  status          String                 @default("queued") // queued/running/awaiting_input/awaiting_confirm/completed/failed/cancelled/interrupted
+  parentRunId     String?
+  rootRunId       String?
+  cancelRequested Boolean                @default(false)
+  lastSeq         Int                    @default(0)
+  error           Json?
+  createdAt       DateTime               @default(now())
+  finishedAt      DateTime?
+  interactions    AssistantInteraction[]
+
+  @@unique([threadId, clientMessageId])
+}
+
+model AssistantInteraction {
+  id           String       @id @default(uuid())
+  runId        String
+  run          AssistantRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  threadId     String
+  type         String // ask_user/confirm
+  title        String
+  items        Json
+  draft        Json?
+  currentIndex Int          @default(0)
+  revision     Int          @default(1)
+  status       String       @default("pending") // pending/submitted/cancelled/superseded/invalidated
+  results      Json?
+  resumeRunId  String?
+  createdAt    DateTime     @default(now())
+}
