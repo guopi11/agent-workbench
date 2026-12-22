@@ -15,6 +15,13 @@ if [ "${1:-}" = "--build" ]; then BUILD_FLAG="--build"; fi
 
 docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d $BUILD_FLAG
 
+# 构建完成后回收构建缓存和被新镜像取代的旧镜像（共约 4~8GB），否则 32GB 的磁盘会被写满，
+# 症状是 Redis 报 MISCONF（AOF 写入失败），登录接口返回 500。
+if [ -n "$BUILD_FLAG" ]; then
+  docker builder prune -af > /dev/null 2>&1 || true
+  docker image prune -f > /dev/null 2>&1 || true
+fi
+
 echo "等待 web 服务启动…"
 for i in $(seq 1 60); do
   if curl -fs http://localhost:3000/api/health > /dev/null; then
