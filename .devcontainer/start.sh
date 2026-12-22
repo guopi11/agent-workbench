@@ -27,6 +27,11 @@ for i in $(seq 1 60); do
   if curl -fs http://localhost:3000/api/health > /dev/null; then
     echo "web 已就绪：端口 3000"
     echo "模型 ${OLLAMA_MODEL} 在后台下载，下载完成前聊天功能不可用。进度：docker compose logs -f ollama-pull"
+    # 尽力而为：把端口 3000 设为 Public。Codespaces 内置 gh，但默认令牌的权限可能不够，失败不影响服务。
+    if command -v gh > /dev/null 2>&1 && [ -n "${CODESPACE_NAME:-}" ]; then
+      gh codespace ports visibility 3000:public -c "$CODESPACE_NAME" > /dev/null 2>&1 \
+        || echo "未能自动把端口 3000 设为 Public，需要的话请在「端口」面板里手动设置。"
+    fi
     exit 0
   fi
   sleep 5

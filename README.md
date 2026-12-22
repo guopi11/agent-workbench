@@ -11,7 +11,10 @@
 
 - Codespaces 没有 GPU，模型默认是 `qwen3.5:4b`，在 CPU 上推理，单轮回答要几十秒到几分钟。登录、画布、轻加工等不依赖模型的功能不受影响。要换模型，先 `export OLLAMA_MODEL=...` 再执行 `bash .devcontainer/start.sh`。
 - 端口 3000 默认只有你自己能访问。要给别人链接，在 Codespaces 的「端口」面板里把 3000 的可见性改成 Public，或者在本机执行 `gh codespace ports visibility 3000:public -c <codespace 名>`。
-- Codespace 空闲 30 分钟会自动停止，停止后链接失效；重新启动后会自动拉起服务，链接保持不变。
+- Codespaces 不能长期运行：空闲超时最长 4 小时（`gh codespace create --idle-timeout 240m`），而且单次连续运行最多 12 小时，到点自动停止。外部访问者的请求不算"活动"，只有你在编辑器或终端里操作才会重置空闲计时。需要 24 小时在线请用自己的电脑加隧道，或者租一台云服务器。
+- 停止后链接失效，需要时重新启动，服务会自动拉起，链接保持不变：`gh codespace start -c <codespace 名>`，或者在 github.com/codespaces 里点开它。
+- 启动脚本会尽量自动把 3000 端口设为 Public。重启后如果别人打不开，到「端口」面板确认 3000 的可见性。
+- 磁盘只有 32GB。首次构建后脚本会清理构建缓存；之后启动不再构建。如果登录返回 500、日志里有 Redis `MISCONF`，说明磁盘满了，运行 `docker builder prune -af && docker image prune -f`。
 - 调试账号见下文「调试数据与接口验证」，密码都是 `Agent@123`，只用于演示，不要在公开环境放真实数据。
 
 ## 目录
